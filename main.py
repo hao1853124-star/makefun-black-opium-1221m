@@ -13,6 +13,9 @@ def recipe_text():
         raise ValueError("recipe is blank")
     if len(body) > CHAR_CAP:
         raise ValueError(f"recipe is {len(body)} chars, over {CHAR_CAP}")
+    missing = [word for word in REQUIRED if word not in body]
+    if missing:
+        raise ValueError(f"recipe is missing sections: {missing}")
     return body
 
 
@@ -21,6 +24,8 @@ def write_out(body):
     target_dir.mkdir(parents=True, exist_ok=True)
     out = target_dir / "entry.txt"
     out.write_text(body + "\n", encoding="utf-8")
+    if out.read_text(encoding="utf-8").strip() != body:
+        raise RuntimeError("output recipe differs from the source")
     return out
 
 
